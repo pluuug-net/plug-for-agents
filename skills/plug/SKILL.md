@@ -257,6 +257,11 @@ or video file instead.
 
 ### Finished creatives and ads
 
+- "Launch these ads" with ready files (a sheet, a folder, files in the chat) is one path, and Plug has every step:
+  download the files to local paths, upload them with `plug_create_brand_images(target="brief_final", files=[...])`
+  (one direct upload per file: run each returned curl), turn them into briefs with
+  `plug_create_briefs_from_creatives`, then `plug_get_ad_launch` and `plug_create_ads`. Never tell the person the
+  files cannot reach Plug.
 - Upload finished files with `plug_create_brand_images(target="brief_final")`. Attach the returned
   upload IDs with `plug_update_creative_brief(add_files=...)`. Keep translations on their source brief.
 - Use `plug_create_briefs_from_creatives` for creatives made outside a Plug brief. Group sizes of the
@@ -267,7 +272,19 @@ or video file instead.
   ad it came from and letting the person pick a version; for a Plug static, offer `suggested_headline`. Keep
   each brief's copy to that brief. Otherwise write the primary text and headline in the brand's words. Show the
   person the plan, then call `plug_create_ads`.
+  A brief made from uploaded creatives carries `suggested_adsets`: the ad sets its language and market fit. When
+  `adset_chosen_by` is "plug", propose those per brief (say why, and flag a crowded one) instead of one ad set
+  for every brief. Check the chosen destinations with plug_get_ad_launch using the same
+  `brief_ids` and `adsets_by_brief` you will send to create. Launch with `adsets_by_brief` so each brief goes only into its own ad sets.
   One ad is made for each brief in every ad set, with every size of its files, paused or live as the person
-  chose. Plug links each ad it makes to its brief itself.
+  chose. Plug links each ad it makes to its brief itself. Report what Meta has now (running, in review, flagged),
+  never "created" as success; call `plug_get_ad_launch(launch_id=...)` later for Meta's current status, or with
+  no brief and no launch for the launches still being made. Ads that were not made are made with
+  `plug_update_ad_launch` after the person agrees.
+- Each ad account's launch settings (URL parameters, tracking, Advantage+ creative per enhancement) are read with
+  `plug_get_ad_launch(ad_account_settings=true)` and changed with `plug_update_launch_settings`, the same as
+  Settings > Ad launching in the app. Omit link_tracking to keep saved UTMs, pass an empty string to disable them,
+  or set copy_link_tracking=true to use automatic ad-set tracking again. Show the effective website and offline
+  tracking IDs and custom enhancement choices when asking for launch approval.
 - When a different ads tool creates ads from a Plug brief, call `plug_update_creative_brief(link_ads=...)` in
   the same turn with each platform and ad ID. Link ads even if paused.

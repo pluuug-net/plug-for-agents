@@ -42,7 +42,9 @@ steps:
 5. **Launch it.** Put it in the right ad set with primary text, headline and description: the
    wording of the ads already linked to the brief when `plug_get_ad_launch` offers it, else written
    from the brief in the brand's words. Where Plug can launch (`plug_get_ad_launch` says so), use
-   `plug_create_ads`: it makes one ad per brief in each ad set the person picks, with every size of the
+   `plug_create_ads`: preview different destinations per brief with `plug_get_ad_launch`, passing the same
+   `brief_ids` and `adsets_by_brief` to both calls. Show the effective tracking and enhancement choices
+   before asking for approval. The tool makes one ad for each selected brief and ad-set pair, with every size of the
    files, paused or live as they choose, and links each ad to its brief. Otherwise use a connected ads
    tool, paused. If none can create ads, hand over the file, the copy and the ad set name, ready to
    upload. The person always agrees before an ad is made.
