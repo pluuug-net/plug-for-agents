@@ -30,9 +30,10 @@ format, so agents that read that format can use them as they are. Plug's connect
 
 ## Data
 
-The skills store nothing. Plug's connector reads your Plug workspaces at `mcp.plug.inc`, and
-changes only your brand settings in Plug, when you ask. It never changes an ad account. The
-other tools you connect handle your data under their own terms.
+The skills store nothing. Plug's connector reads your Plug workspaces at `mcp.plug.inc`. When
+you ask, it changes your brand, briefs and Moves in Plug. It changes an ad account only to create
+ads from your briefs or to pause a Move's ads, each after you agree. Every tool is listed at
+https://docs.plug.inc/docs/mcp. The other tools you connect handle your data under their own terms.
 
 ## Changing the skills
 
