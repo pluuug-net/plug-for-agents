@@ -117,9 +117,11 @@ read-only except the brand tools (rule 2a). Only two tools reach an ad account, 
    set on the page): launch it with `plug_get_ad_launch`, then `plug_create_ads` once the user agrees.
 3. Summarise by type, lead with the highest-impact item, and link each Move's
    `plug_app_url` so the user can review and act in Plug.
-4. If the user wants to execute changes (pause, budget), that happens in their own tools (Meta
-   Ads Manager, or Meta's own MCP if they have it connected) with explicit human approval per
-   change. Plug recommends; the human decides.
+4. When the user acts on a Move, do it in Plug, as the Moves page does: `plug_update_move` marks
+   Moves done or ignored, undoes that, or sets a note, and `plug_update_move_ads` pauses a Pause
+   Move's ads once the user agrees to the list. Other changes, such as budgets, happen in their own
+   tools (Meta Ads Manager, or Meta's own MCP if they have it connected) with explicit human
+   approval per change. Plug recommends; the human decides.
 
 ## Recipe: make creatives from a brief
 
@@ -257,11 +259,27 @@ or video file instead.
 
 ### Finished creatives and ads
 
-- "Launch these ads" with ready files (a sheet, a folder, files in the chat) is one path, and Plug has every step:
-  download the files to local paths, upload them with `plug_create_brand_images(target="brief_final", files=[...])`
-  (one direct upload per file: run each returned curl), turn them into briefs with
-  `plug_create_briefs_from_creatives`, then `plug_get_ad_launch` and `plug_create_ads`. Never tell the person the
-  files cannot reach Plug.
+- For a request about preparing or launching ads described in a table, workbook, pasted rows, or files,
+  follow the intent in the conversation. Use the source you can already read. Find the ad instructions
+  by their content, regardless of tab names, column names, language, or where headers start. Match media
+  variants to the same source row. Keep copy, landing URLs, and row references exactly as supplied.
+- Call `plug_get_ad_launch_row_review` with a stable source ID and the mapped rows. Use the meaning of each
+  status and the user's scope. Exclude existing live entries and intentionally skipped rows. Unknown
+  statuses or unclear columns need review. Report zero eligible rows when appropriate. For a preview
+  request, stop at the review. If the user wants to create ads and mode is unclear, ask paused or live.
+- For eligible rows, use the files or links the host can access. Flag the exact row and file when a
+  link cannot be opened. Upload accessible media with `plug_create_brand_images(target="brief_final",
+  files=[...])`, using each returned direct upload or its upload page. Keep one group per creative,
+  reuse upload IDs on retries, and review again to obtain stable brief preparation request IDs.
+  On a fresh review, reuse each brief_prepared row’s brief_id and skip its upload and creation.
+  Keep the source and row identifiers stable across chats. Use a new row identifier for a replacement creative.
+- Call `plug_create_briefs_from_creatives` with those groups and request IDs. Present the tool's credit
+  confirmation as part of preparing the ads. Carry each source row forward to its resulting brief ID.
+  After Plug reads the briefs, call `plug_get_ad_launch` and present the exact copy, URL, placement files,
+  proposed ad sets and reasons, and paused/live mode together. Use the same per-brief destinations and
+  supplied copy in `plug_create_ads` with `adsets_by_brief` and `copy_by_brief`. Existing launch checks
+  and approval apply. Retain the launch request ID and resulting launch ID for retries and report
+  results by source row and ad set. Reopen the same launch if Meta's outcome is uncertain.
 - Upload finished files with `plug_create_brand_images(target="brief_final")`. Attach the returned
   upload IDs with `plug_update_creative_brief(add_files=...)`. Keep translations on their source brief.
 - Use `plug_create_briefs_from_creatives` for creatives made outside a Plug brief. Group sizes of the
@@ -288,3 +306,5 @@ or video file instead.
   tracking IDs and custom enhancement choices when asking for launch approval.
 - When a different ads tool creates ads from a Plug brief, call `plug_update_creative_brief(link_ads=...)` in
   the same turn with each platform and ad ID. Link ads even if paused.
+
+For a destination-specific brief recommendation, pass the user’s audience, market, campaign or ad set in the ask. Plug uses that view’s winners and keeps an explicitly requested format. A view with no winners starts with a scoped approach.
