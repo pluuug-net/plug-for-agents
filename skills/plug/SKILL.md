@@ -259,6 +259,13 @@ or video file instead.
 
 ### Finished creatives and ads
 
+- Use `default_ad_copy` on `plug_create_brief_drafts` for exact wording the user wants saved on new briefs.
+  Use `plug_update_creative_brief` with that field to replace saved copy on an existing brief, or with
+  an empty object to clear it. Keep the user's wording and leave the field out when they have not supplied copy.
+- `plug_get_ad_launch` shows saved copy and linked-ad copy. Use `copy_from_adset_id` with `brief_ids`
+  to see wording from the selected ad set. `plug_create_ads` uses saved copy for omitted text fields.
+  User-supplied launch copy overrides it for that launch.
+
 - For a request about preparing or launching ads described in a table, workbook, pasted rows, or files,
   follow the intent in the conversation. Use the source you can already read. Find the ad instructions
   by their content, regardless of tab names, column names, language, or where headers start. Match media
@@ -299,6 +306,17 @@ or video file instead.
   never "created" as success; call `plug_get_ad_launch(launch_id=...)` later for Meta's current status, or with
   no brief and no launch for the launches still being made. Ads that were not made are made with
   `plug_update_ad_launch` after the person agrees.
+- A leads ad set (`lead_ad` true in plug_get_ad_launch) opens an Instant Form on Facebook, not a landing page. Its
+  `lead_forms` lists the forms it can open: the ad set's own first, then the account's by use, each with ids and the
+  ads using it (Meta shows form names only when the connection allows it, `names_available`). Ask which form, then pass
+  `lead_forms=[{adset_id, form_id}]` to plug_create_ads; with none passed the ad set's current form is used, and an ad
+  set with no known form is refused before anything is created.
+- When Meta refuses an ad for a field Plug does not set (it names the missing or wrong field), do not give up: read an
+  ad or ad set that already works with `plug_get_meta_object` (for example `creative{object_story_spec,asset_feed_spec}`
+  on an ad in the same ad set), then pass that field to `plug_create_ads` as `creative_extras` (the ad's creative) or
+  `ad_extras` (the ad itself), exactly as Meta shows it. Show the user the extras with the preview. Meta checks every ad
+  before any is made, so a wrong field is refused with Meta's own words and nothing is created. Plug keeps who posts, the
+  files, the ad set, whether the ad runs and its tracking; those cannot be passed.
 - Each ad account's launch settings (URL parameters, tracking, Advantage+ creative per enhancement) are read with
   `plug_get_ad_launch(ad_account_settings=true)` and changed with `plug_update_launch_settings`, the same as
   Settings > Ad launching in the app. Omit link_tracking to keep saved UTMs, pass an empty string to disable them,
