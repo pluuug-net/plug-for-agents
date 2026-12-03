@@ -259,9 +259,16 @@ or video file instead.
 
 ### Finished creatives and ads
 
-- Use `default_ad_copy` on `plug_create_brief_drafts` for exact wording the user wants saved on new briefs.
-  Use `plug_update_creative_brief` with that field to replace saved copy on an existing brief, or with
-  an empty object to clear it. Keep the user's wording and leave the field out when they have not supplied copy.
+- Use `default_ad_copy` on `plug_create_brief_drafts` for exact wording the user wants saved on new briefs,
+  and on each group of `plug_create_briefs_from_creatives` for copy given with finished creatives (a sheet row).
+  `plug_get_creative_brief` shows a brief's saved copy (`ad_copy`). `plug_update_creative_brief` with
+  `default_ad_copy` changes only the fields given ("change the headline" keeps the primary text); an empty
+  object clears it. Keep the user's wording and leave the field out when they have not supplied copy.
+- When the user wants copy written, or the brief, its linked ads and the ad set's ads have none (plug_get_ad_launch
+  shows them), use `plug_update_creative_brief` with `write_ad_copy: true` (and `adset_id` when known). Plug writes
+  3 options from the brand's own past ads, the brief and the kit, and it costs credits once per call. Show the user
+  all three with what each is based on. The first is saved when the brief had none; save another the user picks
+  with `default_ad_copy`. Do not write the copy yourself when the user asked Plug for it.
 - `plug_get_ad_launch` shows saved copy and linked-ad copy. Use `copy_from_adset_id` with `brief_ids`
   to see wording from the selected ad set. `plug_create_ads` uses saved copy for omitted text fields.
   User-supplied launch copy overrides it for that launch.
