@@ -40,8 +40,9 @@ steps:
    changes only the text and keeps the image, layout and brand; say a native speaker should
    check it, and add the translated file to the brief it came from using the same finished-file upload.
 5. **Launch it.** Put it in the right ad set with primary text, headline and description: the
-   wording of the ads already linked to the brief when `plug_get_ad_launch` offers it, else written
-   from the brief in the brand's words. Where Plug can launch (`plug_get_ad_launch` says so), use
+   wording of the ads already linked to the brief when `plug_get_ad_launch` offers it, else copy
+   Plug writes (`write_ad_copy`, see the `plug` skill), not your own: it holds the brand's and the
+   platforms' rules. Where Plug can launch (`plug_get_ad_launch` says so), use
    `plug_create_ads`: preview different destinations per brief with `plug_get_ad_launch`, passing the same
    `brief_ids` and `adsets_by_brief` to both calls. Show the effective tracking and enhancement choices
    before asking for approval. The tool makes one ad for each selected brief and ad-set pair, with every size of the

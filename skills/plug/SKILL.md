@@ -302,7 +302,7 @@ or video file instead.
   ad set, what blocks a brief and the link, button and URL parameters Plug will copy from an ad already in the
   ad set. A headline is required. When a brief has `copy_from_linked_ads`, offer that wording first, naming the
   ad it came from and letting the person pick a version; for a Plug static, offer `suggested_headline`. Keep
-  each brief's copy to that brief. Otherwise write the primary text and headline in the brand's words. Show the
+  each brief's copy to that brief. Otherwise have Plug write it (`write_ad_copy` above), not your own. Show the
   person the plan, then call `plug_create_ads`.
   A brief made from uploaded creatives carries `suggested_adsets`: the ad sets its language and market fit. When
   `adset_chosen_by` is "plug", propose those per brief (say why, and flag a crowded one) instead of one ad set
