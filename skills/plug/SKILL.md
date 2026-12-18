@@ -152,6 +152,13 @@ Plug's brand to match.
    key, **lists replace whole** (send the full list you want, not just the additions), `null`
    clears a field. A version conflict means somebody edited the brand in the Plug app while you
    were working: re-read and re-apply, do not retry blindly. Report the before/after it returns.
+   **The kit keeps a history, and conflicts wait for the user.** For a brand on the kit history, a change
+   that contradicts what the kit already states (a "5% instant discount" against a "no discount framing"
+   rule) is not saved: the answer lists it under `conflicts` while the rest saves. `plug_get_brand`
+   shows every waiting change as `open_conflicts`, each on the kit field it would change. Tell the user
+   about them. Decide one with `plug_update_brand(advertiser_id, conflicts=[{id, decision}])`, where decision
+   is `accept`, `reject` or `undo`, only when the user says to. A rejected change is not proposed again. Standing
+   rules for the creatives are the kit's `creative_rules`; `learned_preferences` is not written for such a brand.
 4. Files are separate. `plug_create_brand_images` returns an upload ticket: run the `curl` if
    you have a shell, otherwise give the user the `upload_page` link. It takes images (PNG, JPG,
    WebP, HEIC up to 25 MB) and videos (MP4, MOV, WebM up to 200 MB), the same as the Plug app; say
