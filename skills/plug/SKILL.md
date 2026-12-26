@@ -15,19 +15,20 @@ metrics: what to do next (Moves), how the account did on each campaign's own goa
 what to make next (creative briefs), the brand rules production must follow (brand profile and kit), and
 the documents Plug has published for this customer (Pulse, competitor reports).
 Everything is scoped to the workspaces the user's Plug account can access, and everything is
-read-only except the brand tools (rule 2a). Only three tools reach an ad account, and each asks the user first:
-`plug_update_move_ads` pauses ads or turns back on the ones Plug paused, `plug_update_move` changes a budget or goal Move's value, and
-`plug_create_ads` creates ads from finished briefs.
+read-only except the brand tools (rule 2a). Only four tools reach an ad account, and each asks the user first:
+`plug_update_move_ads` pauses ads or turns back on the ones Plug paused, `plug_update_move` changes a budget, goal or value rule Move's value,
+`plug_create_ads` creates ads from finished briefs, and `plug_update_ad_launch` retries a launch, edits launched ads, or turns an ad linked to a brief on or off.
 
 ## Operating rules
 
 1. **Start with `plug_overview`** (or `plug_whoami`) to get the advertiser ids you may read.
-2. **Plug changes an ad account only through three tools, after the user agrees.** `plug_update_move_ads`
+2. **Plug changes an ad account only through four tools, after the user agrees.** `plug_update_move_ads`
    pauses a Pause Move's ads (or, with `turn_back_on`, turns back on the ones Plug paused, until the next Moves run),
-   `plug_update_move` with `value` or `put_back` changes a budget or cost per
-   result goal Move's value, and `plug_create_ads` creates ads from finished briefs. The user sees exactly
+   `plug_update_move` with `value`, `percents` or `put_back` changes a budget, cost per result goal or
+   value rule Move's value, `plug_create_ads` creates ads from finished briefs, and `plug_update_ad_launch`
+   retries a launch, edits launched ads, or turns an ad linked to a brief on or off. The user sees exactly
    what will happen first. Nothing else here creates, pauses or edits a campaign, ad set or ad. Never claim an
-   action was taken on Meta unless one of those three tools returned it.
+   action was taken on Meta unless one of those four tools returned it.
 2a. **The brand tools write to Plug.** `plug_update_brand`, `plug_create_brand_images`,
    `plug_update_brand_image` and `plug_delete_brand_image` change the settings Plug's own creative
    work is generated from, and the client asks the user before each one runs. Before an update,
@@ -125,7 +126,9 @@ read-only except the brand tools (rule 2a). Only three tools reach an ad account
    Move's ads once the user agrees to the list; when they want those ads running again before the next Moves run,
    `turn_back_on` shows them the ads Plug paused and turns them back on once they agree. A budget or cost per result goal Move's `change`
    (from `plug_get_move`) shows today's value in Meta beside the Move's; `plug_update_move` with `value`
-   writes it, and `put_back` undoes it until the next Moves run. Turn the user's words into the exact value yourself,
+   writes it, and `put_back` undoes it until the next Moves run. A value rule Move ("Adjust bidding") works the
+   same way: `value` is the percent to bid lower on every slice, or `percents` sets it per slice, and `confirmed`
+   goes with the `shown_code` of the change the user agreed to. Turn the user's words into the exact value yourself,
    and pass `confirmed` only when they asked for exactly that change ("make it 7,500", "put it back") or
    agreed to it after you showed it; a question, a maybe or another number is not a yes. Without
    `confirmed` Plug returns the change in words to show them. Other changes happen in their own
