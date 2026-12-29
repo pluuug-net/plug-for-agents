@@ -180,6 +180,10 @@ Plug's brand to match.
    `plug_update_brand`): a name, who they are and what the brand offers them. Edit one by its `id`
    rather than removing and adding it again, so what carries it keeps it. Plug writes the list into
    `profile.audience_description` unless someone wrote that text themselves; the answer says which.
+8. Custom tags are the brand's own way to sort its creatives (`custom_tags` in `plug_update_brand`):
+   up to 5 tags of up to 20 values, one line on each value. Plug puts one value, or none of them, on
+   every creative, within a day of a change. Read one with `plug_list_creative_elements(tag_name)`,
+   and brief on a winning value with `winners_of` in `plug_create_brief_drafts`.
 
 Links in `plug_get_brand` (`url` on each image) import straight into design tools such as Canva.
 
