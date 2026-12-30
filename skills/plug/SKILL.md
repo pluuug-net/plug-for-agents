@@ -15,20 +15,22 @@ metrics: what to do next (Moves), how the account did on each campaign's own goa
 what to make next (creative briefs), the brand rules production must follow (brand profile and kit), and
 the documents Plug has published for this customer (Pulse, competitor reports).
 Everything is scoped to the workspaces the user's Plug account can access, and everything is
-read-only except the brand tools (rule 2a). Only four tools reach an ad account, and each asks the user first:
+read-only except the brand tools (rule 2a). Only five tools reach an ad account, and each asks the user first:
 `plug_update_move_ads` pauses ads or turns back on the ones Plug paused, `plug_update_move` changes a budget, goal or value rule Move's value,
-`plug_create_ads` creates ads from finished briefs, and `plug_update_ad_launch` retries a launch, edits launched ads, or turns an ad linked to a brief on or off.
+`plug_create_ads` creates ads from finished briefs, `plug_update_ad_launch` retries a launch, edits launched ads, or turns an ad linked to a brief on or off,
+and `plug_update_agent` turns on or runs an agent that acts on Moves by itself.
 
 ## Operating rules
 
 1. **Start with `plug_overview`** (or `plug_whoami`) to get the advertiser ids you may read.
-2. **Plug changes an ad account only through four tools, after the user agrees.** `plug_update_move_ads`
+2. **Plug changes an ad account only through five tools, after the user agrees.** `plug_update_move_ads`
    pauses a Pause Move's ads (or, with `turn_back_on`, turns back on the ones Plug paused, until the next Moves run),
    `plug_update_move` with `value`, `percents` or `put_back` changes a budget, cost per result goal or
-   value rule Move's value, `plug_create_ads` creates ads from finished briefs, and `plug_update_ad_launch`
-   retries a launch, edits launched ads, or turns an ad linked to a brief on or off. The user sees exactly
-   what will happen first. Nothing else here creates, pauses or edits a campaign, ad set or ad. Never claim an
-   action was taken on Meta unless one of those four tools returned it.
+   value rule Move's value, `plug_create_ads` creates ads from finished briefs, `plug_update_ad_launch`
+   retries a launch, edits launched ads, or turns an ad linked to a brief on or off, and `plug_update_agent`
+   turns on or runs an agent, which then acts on Moves within its own limits without asking again. The user sees
+   exactly what will happen first. Nothing else here creates, pauses or edits a campaign, ad set or ad. Never claim
+   an action was taken on Meta unless one of those five tools returned it, or an agent's run says so.
 2a. **The brand tools write to Plug.** `plug_update_brand`, `plug_create_brand_images`,
    `plug_update_brand_image` and `plug_delete_brand_image` change the settings Plug's own creative
    work is generated from, and the client asks the user before each one runs. Before an update,
@@ -135,6 +137,20 @@ read-only except the brand tools (rule 2a). Only four tools reach an ad account,
    tools (Meta Ads Manager, or Meta's own MCP if they have it connected) with explicit human
    approval per change. Plug recommends; the human decides.
 
+## Recipe: let an agent act on Moves
+
+1. `plug_list_agents(advertiser_id)` gives the agents, the blocks one is built from with their limits, and `why_off`
+   when no agent can be on in this workspace: say that first. An agent with `cannot_act` is on and does nothing
+   until the team fixes what it names, at its `fix_url`; `cannot_act_in` is the same for some of its ad accounts.
+2. Turn the user's words into blocks: "pause ads that lose for a week, at most 10 a day, tell #ads" is the
+   trigger, the days condition, the daily limit, acting on the Move and a Slack post. Ask only for what they left open.
+   The trigger covers the whole workspace unless its `ad_account_ids` (ids or names) or campaign `labels` say less.
+3. `plug_update_agent` returns a preview before anything is on. Show it, and pass `confirmed` with its
+   `confirm_code` once they agree. Turning an agent off needs no yes.
+   Deleting one is shown first too, and cannot be undone: to stop an agent for a while, turn it off.
+4. "What did it do?" is `plug_list_agents` with `agent_id`, then `run_id`: say what it did (`words`), what
+   went wrong (`trouble`), what it left and why.
+
 ## Recipe: make creatives from a brief
 
 Use the `make-creatives` skill, which comes with the Plug plugin
@@ -183,7 +199,8 @@ Plug's brand to match.
 8. Custom tags are the brand's own way to sort its creatives (`custom_tags` in `plug_update_brand`):
    up to 5 tags of up to 20 values, one line on each value. Plug puts one value, or none of them, on
    every creative, within a day of a change. Read one with `plug_list_creative_elements(tag_name)`,
-   and brief on a winning value with `winners_of` in `plug_create_brief_drafts`.
+   and brief on a winning value with `winners_of` in `plug_create_brief_drafts`. Tags under
+   `set_up_by_plug` are read the same way; only Plug changes them, and `winners_of` does not take them.
 
 Links in `plug_get_brand` (`url` on each image) import straight into design tools such as Canva.
 
@@ -332,7 +349,8 @@ or video file instead.
   the person, then call again with `confirmed=true` and the `confirm_code` it returned (it ties the yes to exactly what
   was shown; change anything and you need a new preview). The same goes for `plug_update_ad_launch`. A result whose `status` is `needs_user_yes` made nothing: never
   tell the person ads were created from it.
-  A brief made from uploaded creatives carries `suggested_adsets`: the ad sets its language and market fit. When
+  A brief made from uploaded creatives carries `suggested_adsets`: the ad sets its language, market and city fit, or
+  `no_suggestion_reason` when none does (tell the person that reason and ask which ad set they want). When
   `adset_chosen_by` is "plug", propose those per brief (say why, and flag a crowded one) instead of one ad set
   for every brief. Check the chosen destinations with plug_get_ad_launch using the same
   `brief_ids` and `adsets_by_brief` you will send to create. Launch with `adsets_by_brief` so each brief goes only into its own ad sets.
