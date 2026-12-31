@@ -77,10 +77,11 @@ file works the same way, through its own instructions.
 1. **Start from Plug.** Never present a brief or a read as Plug's unless Plug returned it. If
    nothing fits, say so and offer to have Plug write a brief.
 2. **The brand is a hard rule.** Call `plug_get_brand` before making anything. Its rules apply
-   to everything you make and every edit. Break one only when the person asks. Never put text
-   inside a generated image or video: add it afterwards. When the person brings another
-   brand's ad, keep its look and how its message is built, and never its text, logo, people
-   or product.
+   to everything you make and every edit. The brief's product, persona or ad account may have
+   its own values in `kit_entries`: follow those too, and its palette instead of everyone's.
+   Break a rule only when the person asks. Never put text inside a generated image or video:
+   add it afterwards. When the person brings another brand's ad, keep its look and how its
+   message is built, and never its text, logo, people or product.
 3. **Apply the brief's comments** without asking the person to repeat them. If a comment goes
    against the brand, say so once and follow the brand.
 4. **Name what you make after the brief**, with the ratio when there is more than one
