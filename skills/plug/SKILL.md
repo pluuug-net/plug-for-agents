@@ -388,7 +388,12 @@ or video file instead.
   `plug_get_ad_launch(ad_account_settings=true)` and changed with `plug_update_launch_settings`, the same as
   Settings > Ad launching in the app. Omit link_tracking to keep saved UTMs, pass an empty string to disable them,
   or set copy_link_tracking=true to use automatic ad-set tracking again. Show the effective website and offline
-  tracking IDs and custom enhancement choices when asking for launch approval.
+  tracking IDs and custom enhancement choices when asking for launch approval. When ads already launched there run
+  without the URL parameters or enhancement you set, the answer's `launched_ads` says how many: ask once whether to update
+  them too (it sends them back to Meta review and can restart learning), then call it again with `update_launched_ads`,
+  `confirmed=true` and the `confirm_code`, or with `not_now=true` when they do not want it. To bring older ads in line
+  with a setting that is saved already, set it again, naming only that one. It runs on its own; `plug_get_ad_launch(ad_account_settings=true)` says how
+  far it is and which ads Meta refused.
 - When a different ads tool creates ads from a Plug brief, call `plug_update_creative_brief(link_ads=...)` in
   the same turn with each platform and ad ID. Link ads even if paused.
 
